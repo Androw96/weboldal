@@ -7,6 +7,8 @@ export default function EnvelopeReveal() {
   const [isTouchOpen, setIsTouchOpen] = useState(false);
   const [isEnvelopeVisible, setIsEnvelopeVisible] = useState(false);
   const isOpen = isHoverOpen || isTouchOpen;
+  const canUseHover = () =>
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -28,7 +30,11 @@ export default function EnvelopeReveal() {
         aria-label="Boríték kinyitása"
         aria-pressed={isOpen}
         aria-hidden={!isEnvelopeVisible}
-        onMouseEnter={() => setIsHoverOpen(true)}
+        onMouseEnter={() => {
+          if (canUseHover()) {
+            setIsHoverOpen(true);
+          }
+        }}
         onMouseLeave={() => setIsHoverOpen(false)}
         onClick={() => setIsTouchOpen((open) => !open)}
         onKeyDown={(event) => {
