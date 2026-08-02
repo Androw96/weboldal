@@ -1008,6 +1008,60 @@ button:disabled {
   margin: 0;
 }
 
+.qr-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    linear-gradient(180deg, rgba(248, 241, 230, 0.91), rgba(239, 226, 207, 0.88)),
+    url("/engagement-background.jpg") center / cover;
+}
+
+.qr-panel {
+  display: grid;
+  width: min(100%, 32rem);
+  justify-items: center;
+  border: 1px solid rgba(255, 250, 240, 0.72);
+  border-radius: 0.45rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: rgba(255, 250, 240, 0.9);
+  box-shadow: 0 24px 72px rgba(36, 31, 26, 0.2);
+  text-align: center;
+}
+
+.qr-panel h1 {
+  margin: 0.2rem 0 0;
+  color: var(--deep-olive);
+  font-size: clamp(2.5rem, 8vw, 4.8rem);
+  line-height: 0.95;
+}
+
+.qr-date,
+.qr-caption {
+  margin: 0.75rem 0 0;
+  color: var(--soft-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.qr-date {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.qr-code {
+  width: min(76vw, 21rem);
+  height: auto;
+  margin-top: 1.4rem;
+  border: 0.55rem solid var(--lace);
+  box-shadow: 0 1.1rem 2.7rem rgba(36, 31, 26, 0.17);
+}
+
+.qr-caption {
+  font-weight: 700;
+}
+
 .admin-page {
   min-height: 100vh;
   padding: 4rem 1.25rem;
