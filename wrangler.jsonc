@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "esztergom-wedding",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "birokovacs.hu",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.birokovacs.hu",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "esztergom-wedding-db",
+      "database_id": "9b14cf4c-5d37-42eb-80d6-fc15aa6813da"
+    }
+  ]
+}

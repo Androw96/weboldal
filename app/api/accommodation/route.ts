@@ -2,6 +2,7 @@ import { getDb } from "@/db";
 import { accommodationRequests } from "@/db/schema";
 
 const validAnswers = new Set(["igen", "nem"]);
+const noStoreHeaders = { "Cache-Control": "no-store" };
 
 function isPreviewStorageError(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
@@ -14,13 +15,20 @@ function isPreviewStorageError(error: unknown) {
 
 export async function POST(request: Request) {
   try {
-    const payload = (await request.json()) as {
+    const payload = (await request.json().catch(() => null)) as {
       name?: string;
       email?: string;
       accommodationNeeded?: string;
       guests?: number;
       notes?: string;
-    };
+    } | null;
+
+    if (!payload) {
+      return Response.json(
+        { error: "Érvénytelen kérés." },
+        { status: 400, headers: noStoreHeaders }
+      );
+    }
 
     const name = payload.name?.trim() ?? "";
     const email = payload.email?.trim() ?? "";
@@ -30,20 +38,30 @@ export async function POST(request: Request) {
     const notes = payload.notes?.trim() || null;
 
     if (name.length < 2) {
-      return Response.json({ error: "Kérlek, add meg a neved." }, { status: 400 });
+      return Response.json(
+        { error: "Kérlek, add meg a neved." },
+        { status: 400, headers: noStoreHeaders }
+      );
+    }
+
+    if (name.length > 120 || email.length > 254 || (notes?.length ?? 0) > 2000) {
+      return Response.json(
+        { error: "A megadott szöveg túl hosszú." },
+        { status: 400, headers: noStoreHeaders }
+      );
     }
 
     if (email && !email.includes("@")) {
       return Response.json(
         { error: "Kérlek, adj meg egy érvényes email címet." },
-        { status: 400 }
+        { status: 400, headers: noStoreHeaders }
       );
     }
 
     if (!validAnswers.has(accommodationNeeded)) {
       return Response.json(
         { error: "Kérlek, válassz szállásigény-választ." },
-        { status: 400 }
+        { status: 400, headers: noStoreHeaders }
       );
     }
 
@@ -53,7 +71,7 @@ export async function POST(request: Request) {
     ) {
       return Response.json(
         { error: "A létszám 1 és 8 között lehet." },
-        { status: 400 }
+        { status: 400, headers: noStoreHeaders }
       );
     }
 
@@ -67,12 +85,18 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     });
 
-    return Response.json({
-      ok: true,
-      message: "Köszönjük, megkaptuk a visszajelzést.",
-    });
+    return Response.json(
+      {
+        ok: true,
+        message: "Köszönjük, megkaptuk a visszajelzést.",
+      },
+      { headers: noStoreHeaders }
+    );
   } catch (error) {
-    if (isPreviewStorageError(error)) {
+    const hostname = new URL(request.url).hostname;
+    const isLocalPreview = hostname === "localhost" || hostname === "127.0.0.1";
+
+    if (isLocalPreview && isPreviewStorageError(error)) {
       return Response.json(
         {
           ok: true,
@@ -80,13 +104,16 @@ export async function POST(request: Request) {
           message:
             "A válasz elkészült. Az éles oldal adatbázisra kapcsolása után automatikusan mentjük majd.",
         },
-        { status: 202 }
+        { status: 202, headers: noStoreHeaders }
       );
     }
 
     return Response.json(
       { error: "Most nem sikerült menteni a választ. Kérlek, próbáld újra." },
-      { status: 500 }
+      {
+        status: isPreviewStorageError(error) ? 503 : 500,
+        headers: noStoreHeaders,
+      }
     );
   }
 }

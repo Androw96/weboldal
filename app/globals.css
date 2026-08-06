@@ -158,6 +158,10 @@ a {
   transform: translateY(0) scale(1);
 }
 
+.envelope-stage.is-open {
+  cursor: default;
+}
+
 .envelope-stage:focus-visible {
   outline: none;
 }
@@ -215,23 +219,12 @@ a {
   pointer-events: none;
 }
 
-.envelope-stage:focus-visible .save-card,
 .envelope-stage.is-open .save-card {
   z-index: 9;
   box-shadow: 0 2.2rem 5.2rem rgba(36, 31, 26, 0.29);
   opacity: 1;
   transform: translate(-50%, -10rem) scale(1) rotate(1deg);
   transition-delay: 980ms;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .envelope-stage:hover .save-card {
-    z-index: 9;
-    box-shadow: 0 2.2rem 5.2rem rgba(36, 31, 26, 0.29);
-    opacity: 1;
-    transform: translate(-50%, -10rem) scale(1) rotate(1deg);
-    transition-delay: 980ms;
-  }
 }
 
 .monogram {
@@ -448,23 +441,12 @@ a {
   background-image: url("/envelope-floral-right.svg");
 }
 
-.envelope-stage:focus-visible .envelope-flap,
 .envelope-stage.is-open .envelope-flap {
   z-index: 2;
   clip-path: polygon(0 100%, 50% 0, 100% 100%);
   opacity: 0.96;
   transform: translateY(-8.9rem);
   transition-delay: 260ms;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .envelope-stage:hover .envelope-flap {
-    z-index: 2;
-    clip-path: polygon(0 100%, 50% 0, 100% 100%);
-    opacity: 0.96;
-    transform: translateY(-8.9rem);
-    transition-delay: 260ms;
-  }
 }
 
 .envelope-seal {
@@ -527,16 +509,62 @@ a {
   opacity: 0.98;
 }
 
-.envelope-stage:focus-visible .envelope-seal,
 .envelope-stage.is-open .envelope-seal {
   opacity: 0;
   transform: translateX(-50%) translateY(-1rem) scale(0.82);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .envelope-stage:hover .envelope-seal {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-1rem) scale(0.82);
+.envelope-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: -0.7rem;
+  z-index: 12;
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  place-items: center;
+  border: 1px solid rgba(255, 250, 240, 0.56);
+  border-radius: 50%;
+  background: rgba(40, 51, 37, 0.46);
+  box-shadow: 0 0.8rem 2rem rgba(36, 31, 26, 0.25);
+  color: var(--lace);
+  font-size: 2.3rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -0.6rem);
+  transition:
+    opacity 500ms ease 2600ms,
+    transform 500ms ease 2600ms,
+    background-color 180ms ease;
+}
+
+.envelope-scroll-cue span {
+  transform: translateY(-0.2rem);
+}
+
+.envelope-reveal.has-open-envelope .envelope-scroll-cue {
+  animation: envelopeCueBounce 1700ms ease-in-out 3200ms infinite;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.envelope-scroll-cue:hover,
+.envelope-scroll-cue:focus-visible {
+  background: rgba(40, 51, 37, 0.76);
+  outline: 2px solid rgba(255, 250, 240, 0.72);
+  outline-offset: 3px;
+}
+
+@keyframes envelopeCueBounce {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(-50%, 0.45rem);
   }
 }
 
@@ -1352,16 +1380,10 @@ button:disabled {
     transform: translate(-50%, 4.4rem) scale(0.94) rotate(-1deg);
   }
 
-  .envelope-stage:focus-visible .save-card,
   .envelope-stage.is-open .save-card {
     transform: translate(-50%, -7.6rem) scale(1) rotate(1deg);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .envelope-stage:hover .save-card {
-      transform: translate(-50%, -7.6rem) scale(1) rotate(1deg);
-    }
-  }
 
   .monogram {
     width: 5rem;
@@ -1422,16 +1444,10 @@ button:disabled {
     right: 0.5rem;
   }
 
-  .envelope-stage:focus-visible .envelope-flap,
   .envelope-stage.is-open .envelope-flap {
     transform: translateY(-5.95rem);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .envelope-stage:hover .envelope-flap {
-      transform: translateY(-5.95rem);
-    }
-  }
 
   .envelope-seal {
     top: 3.45rem;

@@ -12,7 +12,7 @@ export default function Home() {
       </section>
 
       <div className="content-backdrop content-backdrop-lakeside">
-      <section className="intro-band" aria-label="Save the date">
+      <section className="intro-band" id="reszletek" aria-label="Save the date">
         <div className="section-inner intro-layout">
           <div>
             <p className="eyebrow">Save the date</p>

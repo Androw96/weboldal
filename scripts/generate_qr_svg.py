@@ -7,7 +7,7 @@ from reportlab.graphics.barcode import qr
 
 
 TARGET_URL = os.environ.get("QR_TARGET_URL", "http://localhost:3000/").strip()
-OUTPUT_PATH = Path("public/qr-home.svg")
+OUTPUT_PATH = Path("public/qr-birokovacs.svg")
 QUIET_ZONE = 4
 MODULE_SIZE = 10
 BACKGROUND = "#fffaf0"
@@ -59,4 +59,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

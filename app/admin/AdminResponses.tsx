@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type AdminResponse = {
   id: number;
@@ -50,36 +50,45 @@ export default function AdminResponses() {
     );
   }, [responses]);
 
-  async function loadResponses() {
+  const loadResponses = useCallback(async () => {
     setMessage("");
-    const response = await fetch("/api/admin/responses", {
-      cache: "no-store",
-    });
 
-    if (response.status === 401) {
-      setViewState("login");
-      setResponses([]);
-      return;
-    }
+    try {
+      const response = await fetch("/api/admin/responses", {
+        cache: "no-store",
+      });
 
-    const result = (await response.json()) as {
-      responses?: AdminResponse[];
-      error?: string;
-    };
+      if (response.status === 401) {
+        setViewState("login");
+        setResponses([]);
+        return;
+      }
 
-    if (!response.ok) {
-      setMessage(result.error ?? "Nem sikerült betölteni a válaszokat.");
+      const result = (await response.json()) as {
+        responses?: AdminResponse[];
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "Nem sikerült betölteni a válaszokat.");
+      }
+
+      setResponses(result.responses ?? []);
+      setViewState("ready");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Nem sikerült betölteni a válaszokat."
+      );
       setViewState("error");
-      return;
     }
-
-    setResponses(result.responses ?? []);
-    setViewState("ready");
-  }
+  }, []);
 
   useEffect(() => {
-    void loadResponses();
-  }, []);
+    const timeoutId = window.setTimeout(() => void loadResponses(), 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [loadResponses]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -267,4 +276,3 @@ export default function AdminResponses() {
     </div>
   );
 }
-

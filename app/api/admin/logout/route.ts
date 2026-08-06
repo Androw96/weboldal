@@ -1,13 +1,13 @@
 import { clearAdminSessionCookie } from "../auth";
 
-export async function POST() {
+export async function POST(request: Request) {
   return Response.json(
     { ok: true },
     {
       headers: {
-        "Set-Cookie": clearAdminSessionCookie(),
+        "Set-Cookie": clearAdminSessionCookie(request),
+        "Cache-Control": "no-store",
       },
     }
   );
 }
-

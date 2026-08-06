@@ -22,8 +22,8 @@ export async function POST(request: Request) {
     {
       headers: {
         "Set-Cookie": sessionCookie,
+        "Cache-Control": "no-store",
       },
     }
   );
 }
-

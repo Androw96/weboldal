@@ -3,12 +3,8 @@
 import { useEffect, useState } from "react";
 
 export default function EnvelopeReveal() {
-  const [isHoverOpen, setIsHoverOpen] = useState(false);
-  const [isTouchOpen, setIsTouchOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [isEnvelopeVisible, setIsEnvelopeVisible] = useState(false);
-  const isOpen = isHoverOpen || isTouchOpen;
-  const canUseHover = () =>
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -27,20 +23,15 @@ export default function EnvelopeReveal() {
         }`}
         role="button"
         tabIndex={isEnvelopeVisible ? 0 : -1}
-        aria-label="Boríték kinyitása"
+        aria-label={isOpen ? "A boríték nyitva van" : "Boríték kinyitása"}
         aria-pressed={isOpen}
         aria-hidden={!isEnvelopeVisible}
-        onMouseEnter={() => {
-          if (canUseHover()) {
-            setIsHoverOpen(true);
-          }
-        }}
-        onMouseLeave={() => setIsHoverOpen(false)}
-        onClick={() => setIsTouchOpen((open) => !open)}
+        onMouseEnter={() => setIsOpen(true)}
+        onClick={() => setIsOpen(true)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            setIsTouchOpen((open) => !open);
+            setIsOpen(true);
           }
         }}
       >
@@ -70,6 +61,15 @@ export default function EnvelopeReveal() {
           </div>
         </div>
       </div>
+      <a
+        className="envelope-scroll-cue"
+        href="#reszletek"
+        aria-label="Tovább az esküvő részleteihez"
+        aria-hidden={!isOpen}
+        tabIndex={isOpen ? 0 : -1}
+      >
+        <span aria-hidden="true">⌄</span>
+      </a>
     </div>
   );
 }

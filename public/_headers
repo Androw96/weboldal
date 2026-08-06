@@ -1,0 +1,5 @@
+/qr
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/qr-birokovacs.svg
+  Cache-Control: public, max-age=300, must-revalidate

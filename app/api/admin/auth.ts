@@ -78,7 +78,7 @@ function timingSafeEqual(left: string, right: string) {
 
 export async function createAdminSessionCookie(request: Request, password: string) {
   const adminPassword = getAdminPassword(request);
-  if (!adminPassword || password !== adminPassword) {
+  if (!adminPassword || !timingSafeEqual(password, adminPassword)) {
     return null;
   }
 
@@ -89,8 +89,9 @@ export async function createAdminSessionCookie(request: Request, password: strin
   return `${COOKIE_NAME}=${encodeURIComponent(`${issuedAt}.${signature}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${secure}`;
 }
 
-export function clearAdminSessionCookie() {
-  return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+export function clearAdminSessionCookie(request: Request) {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
 export async function isAdminAuthenticated(request: Request) {
@@ -118,4 +119,3 @@ export async function isAdminAuthenticated(request: Request) {
   const expectedSignature = await signSession(issuedAt, adminPassword);
   return timingSafeEqual(signature, expectedSignature);
 }
-
